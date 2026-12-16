@@ -1,5 +1,5 @@
-{
-  "name": "timetravel",
+﻿{
+  "name": "@nexhigh/timetravel",
   "version": "1.0.0",
   "description": "Your git history, as an interactive documentary - one command, one self-contained HTML file.",
   "type": "module",
