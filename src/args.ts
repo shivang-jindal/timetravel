@@ -1,0 +1,143 @@
+export interface CliOptions {
+  repoPath: string;
+  /** Undefined means "use the command's own default" (stdout for --json, timetravel.html for HTML). */
+  out?: string;
+  since?: string;
+  max?: number;
+  json: boolean;
+  serve: boolean;
+  open: boolean;
+  help: boolean;
+  version: boolean;
+}
+
+/** A problem with the command line, as opposed to a runtime failure. */
+export class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+export const HELP = `timetravel - your git history, as an interactive documentary
+
+Usage:
+  timetravel [repoPath] [options]
+
+Options:
+  --out <file>    Write the result to <file>
+                  (HTML default: timetravel.html; JSON default: stdout)
+  --since <date>  Only include commits after <date> (anything git understands)
+  --max <n>       Include at most <n> commits
+  --json          Print the analysis as JSON instead of HTML
+  --serve         Serve the documentary on http://127.0.0.1:4317
+  --open          Open the result in your browser
+  -h, --help      Show this help
+  -v, --version   Show the version
+
+The only requirements are Node 24+ and git. Nothing is installed, nothing is
+compiled, and the generated page makes no network requests.
+
+Examples:
+  timetravel
+  timetravel ../my-repo --since 2023-01-01 --out history.html --open
+  timetravel --serve --open
+  timetravel --json --max 50 > history.json
+`;
+
+function takeValue(argv: string[], index: number, inline: string | undefined, flag: string): { value: string; next: number } {
+  if (inline !== undefined) {
+    if (inline === "") throw new UsageError(`${flag} needs a value`);
+    return { value: inline, next: index };
+  }
+  const value = argv[index + 1];
+  if (value === undefined) throw new UsageError(`${flag} needs a value`);
+  return { value, next: index + 1 };
+}
+
+function rejectValue(inline: string | undefined, flag: string): void {
+  if (inline !== undefined) throw new UsageError(`${flag} does not take a value`);
+}
+
+export function parseArgs(argv: string[]): CliOptions {
+  const options: CliOptions = {
+    repoPath: ".",
+    json: false,
+    serve: false,
+    open: false,
+    help: false,
+    version: false,
+  };
+  const positionals: string[] = [];
+  let flagsDone = false;
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (flagsDone || argument === "-" || !argument.startsWith("-")) {
+      positionals.push(argument);
+      continue;
+    }
+    if (argument === "--") {
+      flagsDone = true;
+      continue;
+    }
+
+    const equals = argument.indexOf("=");
+    const flag = equals === -1 ? argument : argument.slice(0, equals);
+    const inline = equals === -1 ? undefined : argument.slice(equals + 1);
+
+    switch (flag) {
+      case "--out": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        options.out = value;
+        index = next;
+        break;
+      }
+      case "--since": {
+        if (inline === "") throw new UsageError("--since needs a non-empty date");
+        const { value, next } = takeValue(argv, index, inline, flag);
+        if (!value.trim()) throw new UsageError("--since needs a non-empty date");
+        options.since = value;
+        index = next;
+        break;
+      }
+      case "--max": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        const max = Number(value);
+        if (!Number.isInteger(max) || max <= 0) throw new UsageError("--max expects a positive integer");
+        options.max = max;
+        index = next;
+        break;
+      }
+      case "--json":
+        rejectValue(inline, flag);
+        options.json = true;
+        break;
+      case "--serve":
+        rejectValue(inline, flag);
+        options.serve = true;
+        break;
+      case "--open":
+        rejectValue(inline, flag);
+        options.open = true;
+        break;
+      case "-h":
+      case "--help":
+        rejectValue(inline, flag);
+        options.help = true;
+        break;
+      case "-v":
+      case "--version":
+        rejectValue(inline, flag);
+        options.version = true;
+        break;
+      default:
+        throw new UsageError(`unknown option: ${flag}`);
+    }
+  }
+
+  if (positionals.length > 1) throw new UsageError(`expected at most one repository path, got ${positionals.length}`);
+  if (positionals[0] !== undefined) options.repoPath = positionals[0];
+  if (options.serve && options.json) throw new UsageError("--serve and --json cannot be combined");
+  return options;
+}

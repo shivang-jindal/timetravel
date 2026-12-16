@@ -1,0 +1,6 @@
+node_modules/
+timetravel.html
+*.log
+.DS_Store
+coverage/
+dist/

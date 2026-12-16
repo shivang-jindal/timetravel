@@ -1,0 +1,36 @@
+{
+  "name": "timetravel",
+  "version": "1.0.0",
+  "description": "Your git history, as an interactive documentary - one command, one self-contained HTML file.",
+  "type": "module",
+  "bin": {
+    "timetravel": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "demo": "node src/cli.ts . --out timetravel.html --open"
+  },
+  "keywords": [
+    "git",
+    "history",
+    "documentary",
+    "visualization",
+    "cli",
+    "typescript",
+    "zero-dependency"
+  ],
+  "author": "Shivang Jindal",
+  "license": "MIT"
+}

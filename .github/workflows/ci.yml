@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test
+        run: node --test "test/*.test.ts"
+      - name: Smoke test the CLI
+        run: node src/cli.ts . --out "$RUNNER_TEMP/timetravel.html"
+      - name: Check the generated page
+        run: test -s "$RUNNER_TEMP/timetravel.html"
