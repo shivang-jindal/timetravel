@@ -8,6 +8,8 @@ test("defaults to the current repository and HTML", () => {
   assert.equal(options.out, undefined);
   assert.equal(options.since, undefined);
   assert.equal(options.max, undefined);
+  assert.equal(options.author, undefined);
+  assert.equal(options.path, undefined);
   assert.equal(options.json, false);
   assert.equal(options.serve, false);
   assert.equal(options.open, false);
@@ -35,6 +37,20 @@ test("accepts --since as an opaque git date", () => {
 test("accepts a positive --max", () => {
   assert.equal(parseArgs(["--max", "25"]).max, 25);
   assert.equal(parseArgs(["--max=1"]).max, 1);
+});
+
+test("accepts --author and --path as opaque values", () => {
+  assert.equal(parseArgs(["--author", "Ada"]).author, "Ada");
+  assert.equal(parseArgs(["--author=ada@example.com"]).author, "ada@example.com");
+  assert.equal(parseArgs(["--path", "src/"]).path, "src/");
+  assert.equal(parseArgs(["--path=src/app.ts"]).path, "src/app.ts");
+});
+
+test("rejects empty --author and --path values", () => {
+  assert.throws(() => parseArgs(["--author="]), /needs a value/);
+  assert.throws(() => parseArgs(["--author", " "]), /non-empty pattern/);
+  assert.throws(() => parseArgs(["--path="]), /needs a value/);
+  assert.throws(() => parseArgs(["--path", " "]), /non-empty path/);
 });
 
 test("rejects invalid --max values", () => {

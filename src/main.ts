@@ -67,11 +67,18 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
     }
 
     const repo = readRepoInfo(repoPath);
-    const tags = readTags(repo.path);
-    const commits = readCommits(repo.path, { since: options.since, max: options.max });
+    const allTags = readTags(repo.path);
+    const commits = readCommits(repo.path, {
+      since: options.since,
+      max: options.max,
+      author: options.author,
+      path: options.path,
+    });
     if (commits.length === 0) {
       io.stderr(line("timetravel: no commits matched; the documentary will be empty"));
     }
+    const included = new Set(commits.map((commit) => commit.hash));
+    const tags = new Map([...allTags].filter(([hash]) => included.has(hash)));
 
     const now = new Date();
     const analysis = analyze(commits, { repo, tags, now, generatedAt: now.toISOString() });

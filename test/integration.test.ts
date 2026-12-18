@@ -17,17 +17,27 @@ function git(cwd: string, args: string[], env: Record<string, string> = {}): str
   });
 }
 
-function commitFiles(cwd: string, message: string, date: string, files: Record<string, string>): void {
+function commitFiles(
+  cwd: string,
+  message: string,
+  date: string,
+  files: Record<string, string>,
+  author: { name: string; email: string } = { name: "Ada", email: "ada@example.com" },
+): void {
   for (const [path, contents] of Object.entries(files)) {
     const target = join(cwd, path);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, contents);
   }
   git(cwd, ["add", "-A"]);
-  git(cwd, ["-c", "user.name=Ada", "-c", "user.email=ada@example.com", "commit", "-q", "-m", message], {
-    GIT_AUTHOR_DATE: date,
-    GIT_COMMITTER_DATE: date,
-  });
+  git(
+    cwd,
+    ["-c", `user.name=${author.name}`, "-c", `user.email=${author.email}`, "commit", "-q", "-m", message],
+    {
+      GIT_AUTHOR_DATE: date,
+      GIT_COMMITTER_DATE: date,
+    },
+  );
 }
 
 function makeRepo(t: TestContext): string {
@@ -94,6 +104,38 @@ test("--since filters old commits", (t) => {
   };
   assert.equal(data.stats.commits, 1);
   assert.equal(data.chapters[0].title, "v1.0.0");
+});
+
+test("--author filters commits and the cast", (t) => {
+  const dir = makeRepo(t);
+  commitFiles(
+    dir,
+    "Bob winds the clock",
+    "2024-04-01T10:00:00Z",
+    { "clock.txt": "tick\ntock\ntack\n" },
+    { name: "Bob", email: "bob@example.com" },
+  );
+  const data = JSON.parse(runCli([dir, "--json", "--author", "Bob"])) as {
+    stats: { commits: number; authors: number };
+    cast: Array<{ name: string }>;
+    chapters: Array<{ title: string }>;
+  };
+  assert.equal(data.stats.commits, 1);
+  assert.equal(data.stats.authors, 1);
+  assert.equal(data.cast[0].name, "Bob");
+  assert.equal(data.chapters.length, 1);
+});
+
+test("--path limits commits and file stats to a path", (t) => {
+  const dir = makeRepo(t);
+  const data = JSON.parse(runCli([dir, "--json", "--path", "clock.txt"])) as {
+    stats: { commits: number; files: number; releases: number };
+    hotspots: Array<{ path: string }>;
+  };
+  assert.equal(data.stats.commits, 2);
+  assert.equal(data.stats.files, 1);
+  assert.equal(data.stats.releases, 0, "the tag commit does not touch clock.txt");
+  assert.deepEqual(data.hotspots.map((hotspot) => hotspot.path), ["clock.txt"]);
 });
 
 test("exits 1 outside a git repository", (t) => {

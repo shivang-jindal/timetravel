@@ -4,6 +4,10 @@ export interface CliOptions {
   out?: string;
   since?: string;
   max?: number;
+  /** Git `--author` pattern (regex). */
+  author?: string;
+  /** Git pathspec: only commits touching this file or directory. */
+  path?: string;
   json: boolean;
   serve: boolean;
   open: boolean;
@@ -29,6 +33,8 @@ Options:
                   (HTML default: timetravel.html; JSON default: stdout)
   --since <date>  Only include commits after <date> (anything git understands)
   --max <n>       Include at most <n> commits
+  --author <pat>  Only include commits whose author matches <pat> (git regex)
+  --path <path>   Only include commits touching <path> (file, directory or pathspec)
   --json          Print the analysis as JSON instead of HTML
   --serve         Serve the documentary on http://127.0.0.1:4317
   --open          Open the result in your browser
@@ -106,6 +112,20 @@ export function parseArgs(argv: string[]): CliOptions {
         const max = Number(value);
         if (!Number.isInteger(max) || max <= 0) throw new UsageError("--max expects a positive integer");
         options.max = max;
+        index = next;
+        break;
+      }
+      case "--author": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        if (!value.trim()) throw new UsageError("--author needs a non-empty pattern");
+        options.author = value;
+        index = next;
+        break;
+      }
+      case "--path": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        if (!value.trim()) throw new UsageError("--path needs a non-empty path");
+        options.path = value;
         index = next;
         break;
       }

@@ -56,6 +56,18 @@ export function readRepoInfo(repoPath: string): RepoInfo {
 export interface ReadCommitsOptions {
   since?: string;
   max?: number;
+  /** Git `--author` pattern. */
+  author?: string;
+  /** Git pathspec; when it is a file or directory, file stats are limited to it too. */
+  path?: string;
+}
+
+/** Does a changed file belong to a plain (non-glob) pathspec? */
+function underPath(filePath: string, pathspec: string): boolean {
+  const normalized = pathspec.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+  if (!normalized) return true;
+  if (/[*?[\]]/.test(normalized)) return true; // git pathspec magic: commits only
+  return filePath === normalized || filePath.startsWith(`${normalized}/`);
 }
 
 /**
@@ -71,7 +83,15 @@ export function readCommits(repoPath: string, options: ReadCommitsOptions = {}):
   const args = ["-c", "core.quotePath=false", "log", "--no-color", `--pretty=format:${format}`, "--numstat"];
   if (options.since) args.push(`--since=${options.since}`);
   if (options.max !== undefined) args.push(`--max-count=${options.max}`);
-  return parseGitLog(git(repoPath, args));
+  if (options.author) args.push(`--author=${options.author}`);
+  if (options.path) args.push("--", options.path);
+  const commits = parseGitLog(git(repoPath, args));
+  const pathspec = options.path;
+  if (!pathspec) return commits;
+  return commits.map((commit) => ({
+    ...commit,
+    files: commit.files.filter((file) => underPath(file.path, pathspec)),
+  }));
 }
 
 function stripCarriageReturn(line: string): string {

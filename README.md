@@ -59,7 +59,7 @@ timetravel --help
 ## CLI
 
 ```
-timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--json] [--serve] [--open]
+timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--json] [--serve] [--open]
 ```
 
 | Option | Meaning |
@@ -68,6 +68,8 @@ timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--json] [--se
 | `--out <file>` | Write the HTML there. Default `timetravel.html`. With `--json`, defaults to stdout. |
 | `--since <date>` | Only commits after this date. Anything git understands: `2023-01-01`, `2 weeks ago`, `last monday`. |
 | `--max <n>` | Keep at most `n` commits (the newest ones). |
+| `--author <pat>` | Only commits whose author matches the git regex `pat`. |
+| `--path <path>` | Only commits touching `path` (a file, directory or pathspec). File statistics are limited to that path when it is a plain file or directory. |
 | `--json` | Print the full analysis as JSON instead of HTML. |
 | `--serve` | Serve the page on `http://127.0.0.1:4317` (override with `PORT`). |
 | `--open` | Open the result in your browser. |
