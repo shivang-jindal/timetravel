@@ -59,7 +59,7 @@ timetravel --help
 ## CLI
 
 ```
-timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--json] [--serve] [--open]
+timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--json] [--markdown] [--serve] [--open]
 ```
 
 | Option | Meaning |
@@ -71,12 +71,19 @@ timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat
 | `--author <pat>` | Only commits whose author matches the git regex `pat`. |
 | `--path <path>` | Only commits touching `path` (a file, directory or pathspec). File statistics are limited to that path when it is a plain file or directory. |
 | `--json` | Print the full analysis as JSON instead of HTML. |
+| `--markdown` | Print a Markdown summary instead of HTML (chapters, cast, hotspots, biggest commits, releases). |
 | `--serve` | Serve the page on `http://127.0.0.1:4317` (override with `PORT`). |
 | `--open` | Open the result in your browser. |
 | `-h`, `--help` | Usage. |
 | `-v`, `--version` | Version. |
 
 `--serve` and `--json` cannot be combined. `--json --out history.json` writes the JSON to a file instead of stdout.
+
+`--markdown` is the paste-into-an-issue form of the same analysis; with `--out` it writes a file:
+
+```console
+timetravel ../my-repo --markdown --out HISTORY.md
+```
 
 ### JSON shape
 

@@ -126,6 +126,19 @@ test("--author filters commits and the cast", (t) => {
   assert.equal(data.chapters.length, 1);
 });
 
+test("--markdown prints and writes a summary", (t) => {
+  const dir = makeRepo(t);
+  const output = runCli([dir, "--markdown"]);
+  assert.match(output, /# .* - a git documentary/);
+  assert.match(output, /## Chapters \(3\)/);
+  assert.match(output, /## Cast/);
+
+  const out = join(dir, "history.md");
+  runCli([dir, "--markdown", "--out", out]);
+  assert.ok(existsSync(out));
+  assert.match(readFileSync(out, "utf8"), /## Hotspots/);
+});
+
 test("--path limits commits and file stats to a path", (t) => {
   const dir = makeRepo(t);
   const data = JSON.parse(runCli([dir, "--json", "--path", "clock.txt"])) as {

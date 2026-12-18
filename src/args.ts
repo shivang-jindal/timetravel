@@ -9,6 +9,7 @@ export interface CliOptions {
   /** Git pathspec: only commits touching this file or directory. */
   path?: string;
   json: boolean;
+  markdown: boolean;
   serve: boolean;
   open: boolean;
   help: boolean;
@@ -36,6 +37,7 @@ Options:
   --author <pat>  Only include commits whose author matches <pat> (git regex)
   --path <path>   Only include commits touching <path> (file, directory or pathspec)
   --json          Print the analysis as JSON instead of HTML
+  --markdown      Print a Markdown summary instead of HTML
   --serve         Serve the documentary on http://127.0.0.1:4317
   --open          Open the result in your browser
   -h, --help      Show this help
@@ -69,6 +71,7 @@ export function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
     repoPath: ".",
     json: false,
+    markdown: false,
     serve: false,
     open: false,
     help: false,
@@ -133,6 +136,10 @@ export function parseArgs(argv: string[]): CliOptions {
         rejectValue(inline, flag);
         options.json = true;
         break;
+      case "--markdown":
+        rejectValue(inline, flag);
+        options.markdown = true;
+        break;
       case "--serve":
         rejectValue(inline, flag);
         options.serve = true;
@@ -159,5 +166,7 @@ export function parseArgs(argv: string[]): CliOptions {
   if (positionals.length > 1) throw new UsageError(`expected at most one repository path, got ${positionals.length}`);
   if (positionals[0] !== undefined) options.repoPath = positionals[0];
   if (options.serve && options.json) throw new UsageError("--serve and --json cannot be combined");
+  if (options.serve && options.markdown) throw new UsageError("--serve and --markdown cannot be combined");
+  if (options.json && options.markdown) throw new UsageError("--json and --markdown cannot be combined");
   return options;
 }

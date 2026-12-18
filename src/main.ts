@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { HELP, UsageError, parseArgs, type CliOptions } from "./args.ts";
 import { analyze } from "./analyze.ts";
 import { isGitRepo, readCommits, readRepoInfo, readTags } from "./git.ts";
+import { renderMarkdown } from "./markdown.ts";
 import { openUrl } from "./open.ts";
 import { renderDocumentary } from "./render.ts";
 import { serveHtml, type ServeHandle } from "./serve.ts";
@@ -91,6 +92,18 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
         if (options.open) openUrl(pathToFileURL(resolve(options.out)).href);
       } else {
         io.stdout(json);
+      }
+      return 0;
+    }
+
+    if (options.markdown) {
+      const markdown = `${renderMarkdown(analysis)}\n`;
+      if (options.out) {
+        writeOut(options.out, markdown);
+        io.stdout(line(`timetravel: wrote ${resolve(options.out)}`));
+        if (options.open) openUrl(pathToFileURL(resolve(options.out)).href);
+      } else {
+        io.stdout(markdown);
       }
       return 0;
     }

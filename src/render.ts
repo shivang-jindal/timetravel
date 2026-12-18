@@ -12,9 +12,7 @@ import { STYLES } from "./styles.ts";
 import { CLIENT_SCRIPT } from "./script.ts";
 
 export const PITCH = "Your git history, as an interactive documentary.";
-export const TAGLINE = "One command. One self-contained HTML file.";
-
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const TAGLINE = "One command. One self-contained HTML file.";const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const PALETTE = [
   "#8aa4ff", "#45e0b0", "#ffbf7a", "#ff7d95", "#c792ea", "#7fdbca",
   "#f78c6c", "#82aaff", "#c3e88d", "#ffcb6b", "#f07178", "#89ddff",

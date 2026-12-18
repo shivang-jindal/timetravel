@@ -61,6 +61,7 @@ test("rejects invalid --max values", () => {
 
 test("toggles boolean flags", () => {
   assert.equal(parseArgs(["--json"]).json, true);
+  assert.equal(parseArgs(["--markdown"]).markdown, true);
   assert.equal(parseArgs(["--serve"]).serve, true);
   assert.equal(parseArgs(["--open"]).open, true);
   const options = parseArgs(["--serve", "--open"]);
@@ -109,6 +110,11 @@ test("rejects more than one repository path", () => {
 
 test("rejects --serve together with --json", () => {
   assert.throws(() => parseArgs(["--serve", "--json"]), /cannot be combined/);
+});
+
+test("rejects --markdown combined with --json or --serve", () => {
+  assert.throws(() => parseArgs(["--markdown", "--json"]), /cannot be combined/);
+  assert.throws(() => parseArgs(["--markdown", "--serve"]), /cannot be combined/);
 });
 
 test("allows a positional after flags", () => {
