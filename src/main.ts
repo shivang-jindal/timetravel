@@ -82,7 +82,20 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
     const tags = new Map([...allTags].filter(([hash]) => included.has(hash)));
 
     const now = new Date();
-    const analysis = analyze(commits, { repo, tags, now, generatedAt: now.toISOString() });
+    const generatedAt = now.toISOString();
+    let analysis = analyze(commits, { repo, tags, now, generatedAt, gapDays: options.gap });
+
+    if (options.chapter !== undefined) {
+      const selected = analysis.chapters[options.chapter - 1];
+      if (!selected) {
+        throw new Error(
+          `chapter ${options.chapter} not found (the documentary has ${analysis.chapters.length} chapter(s))`,
+        );
+      }
+      const hashes = new Set(selected.commits.map((commit) => commit.hash));
+      const chapterTags = new Map([...tags].filter(([hash]) => hashes.has(hash)));
+      analysis = analyze(selected.commits, { repo, tags: chapterTags, now, generatedAt, gapDays: options.gap });
+    }
 
     if (options.json) {
       const json = `${JSON.stringify(analysis, null, 2)}\n`;

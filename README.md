@@ -59,7 +59,7 @@ timetravel --help
 ## CLI
 
 ```
-timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--json] [--markdown] [--serve] [--open]
+timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--gap <days>] [--chapter <n>] [--json] [--markdown] [--serve] [--open]
 ```
 
 | Option | Meaning |
@@ -70,6 +70,8 @@ timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat
 | `--max <n>` | Keep at most `n` commits (the newest ones). |
 | `--author <pat>` | Only commits whose author matches the git regex `pat`. |
 | `--path <path>` | Only commits touching `path` (a file, directory or pathspec). File statistics are limited to that path when it is a plain file or directory. |
+| `--gap <days>` | Quiet period that starts a new chapter (default 30). |
+| `--chapter <n>` | Render only chapter `n` (1-based) as a standalone documentary with its own numbers. |
 | `--json` | Print the full analysis as JSON instead of HTML. |
 | `--markdown` | Print a Markdown summary instead of HTML (chapters, cast, hotspots, biggest commits, releases). |
 | `--serve` | Serve the page on `http://127.0.0.1:4317` (override with `PORT`). |

@@ -8,6 +8,10 @@ export interface CliOptions {
   author?: string;
   /** Git pathspec: only commits touching this file or directory. */
   path?: string;
+  /** Quiet period in days that starts a new chapter. */
+  gap?: number;
+  /** Render only this chapter (1-based) as a standalone documentary. */
+  chapter?: number;
   json: boolean;
   markdown: boolean;
   serve: boolean;
@@ -36,6 +40,8 @@ Options:
   --max <n>       Include at most <n> commits
   --author <pat>  Only include commits whose author matches <pat> (git regex)
   --path <path>   Only include commits touching <path> (file, directory or pathspec)
+  --gap <days>    Days of quiet that start a new chapter (default: 30)
+  --chapter <n>   Render only chapter n (1-based) as a standalone documentary
   --json          Print the analysis as JSON instead of HTML
   --markdown      Print a Markdown summary instead of HTML
   --serve         Serve the documentary on http://127.0.0.1:4317
@@ -129,6 +135,22 @@ export function parseArgs(argv: string[]): CliOptions {
         const { value, next } = takeValue(argv, index, inline, flag);
         if (!value.trim()) throw new UsageError("--path needs a non-empty path");
         options.path = value;
+        index = next;
+        break;
+      }
+      case "--gap": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        const gap = Number(value);
+        if (!Number.isInteger(gap) || gap <= 0) throw new UsageError("--gap expects a positive integer");
+        options.gap = gap;
+        index = next;
+        break;
+      }
+      case "--chapter": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        const chapter = Number(value);
+        if (!Number.isInteger(chapter) || chapter <= 0) throw new UsageError("--chapter expects a positive integer");
+        options.chapter = chapter;
         index = next;
         break;
       }

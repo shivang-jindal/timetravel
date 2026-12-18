@@ -10,6 +10,8 @@ test("defaults to the current repository and HTML", () => {
   assert.equal(options.max, undefined);
   assert.equal(options.author, undefined);
   assert.equal(options.path, undefined);
+  assert.equal(options.gap, undefined);
+  assert.equal(options.chapter, undefined);
   assert.equal(options.json, false);
   assert.equal(options.serve, false);
   assert.equal(options.open, false);
@@ -56,6 +58,18 @@ test("rejects empty --author and --path values", () => {
 test("rejects invalid --max values", () => {
   for (const value of ["0", "-3", "1.5", "abc", ""]) {
     assert.throws(() => parseArgs([`--max=${value}`]), UsageError);
+  }
+});
+
+test("accepts positive --gap and --chapter", () => {
+  assert.equal(parseArgs(["--gap", "7"]).gap, 7);
+  assert.equal(parseArgs(["--chapter=2"]).chapter, 2);
+});
+
+test("rejects invalid --gap and --chapter values", () => {
+  for (const value of ["0", "-1", "1.5", "abc"]) {
+    assert.throws(() => parseArgs([`--gap=${value}`]), /positive integer/);
+    assert.throws(() => parseArgs([`--chapter=${value}`]), /positive integer/);
   }
 });
 

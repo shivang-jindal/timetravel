@@ -151,6 +151,40 @@ test("--path limits commits and file stats to a path", (t) => {
   assert.deepEqual(data.hotspots.map((hotspot) => hotspot.path), ["clock.txt"]);
 });
 
+test("--gap changes how chapters are cut", (t) => {
+  const dir = makeRepo(t);
+  const wide = JSON.parse(runCli([dir, "--json", "--gap", "500"])) as {
+    stats: { commits: number };
+    chapters: unknown[];
+  };
+  assert.equal(wide.stats.commits, 3);
+  assert.equal(wide.chapters.length, 1);
+
+  const narrow = JSON.parse(runCli([dir, "--json", "--gap", "1"])) as { chapters: unknown[] };
+  assert.equal(narrow.chapters.length, 3);
+});
+
+test("--chapter renders one chapter as a standalone documentary", (t) => {
+  const dir = makeRepo(t);
+  const data = JSON.parse(runCli([dir, "--json", "--chapter", "2"])) as {
+    stats: { commits: number; releases: number };
+    chapters: Array<{ title: string }>;
+    cast: unknown[];
+  };
+  assert.equal(data.stats.commits, 1);
+  assert.equal(data.stats.releases, 0);
+  assert.equal(data.chapters.length, 1);
+  assert.equal(data.chapters[0].title, "February 2023");
+  assert.equal(data.cast.length, 1);
+});
+
+test("--chapter out of range exits 1", (t) => {
+  const dir = makeRepo(t);
+  const result = spawnSync(process.execPath, [CLI, dir, "--chapter", "9"], { encoding: "utf8" });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /chapter 9 not found/);
+});
+
 test("exits 1 outside a git repository", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "timetravel-empty-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
