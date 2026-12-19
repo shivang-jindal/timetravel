@@ -59,7 +59,7 @@ timetravel --help
 ## CLI
 
 ```
-timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--gap <days>] [--chapter <n>] [--json] [--markdown] [--serve] [--open]
+timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat>] [--path <path>] [--gap <days>] [--chapter <n>] [--theme <name>] [--json] [--markdown] [--serve] [--open]
 ```
 
 | Option | Meaning |
@@ -72,6 +72,7 @@ timetravel [repoPath] [--out <file>] [--since <date>] [--max <n>] [--author <pat
 | `--path <path>` | Only commits touching `path` (a file, directory or pathspec). File statistics are limited to that path when it is a plain file or directory. |
 | `--gap <days>` | Quiet period that starts a new chapter (default 30). |
 | `--chapter <n>` | Render only chapter `n` (1-based) as a standalone documentary with its own numbers. |
+| `--theme <name>` | `dark` (default), `light`, or `auto` to follow the reader's system. |
 | `--json` | Print the full analysis as JSON instead of HTML. |
 | `--markdown` | Print a Markdown summary instead of HTML (chapters, cast, hotspots, biggest commits, releases). |
 | `--serve` | Serve the page on `http://127.0.0.1:4317` (override with `PORT`). |
@@ -117,7 +118,7 @@ Arrays and fields are omitted above only for brevity; real output is complete.
 
 ## The page
 
-The generated HTML is a scroll-driven, dark-theme documentary:
+The generated HTML is a scroll-driven documentary, dark by default (`--theme light` or `--theme auto` switches the palette):
 
 - A hero with the repository name, date range and headline numbers.
 - Chapter intros with commit cards, churn bars and author avatars.

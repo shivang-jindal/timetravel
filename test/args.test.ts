@@ -66,6 +66,13 @@ test("accepts positive --gap and --chapter", () => {
   assert.equal(parseArgs(["--chapter=2"]).chapter, 2);
 });
 
+test("accepts a theme", () => {
+  assert.equal(parseArgs([]).theme, "dark");
+  assert.equal(parseArgs(["--theme", "light"]).theme, "light");
+  assert.equal(parseArgs(["--theme=auto"]).theme, "auto");
+  assert.throws(() => parseArgs(["--theme", "sepia"]), /dark, light or auto/);
+});
+
 test("rejects invalid --gap and --chapter values", () => {
   for (const value of ["0", "-1", "1.5", "abc"]) {
     assert.throws(() => parseArgs([`--gap=${value}`]), /positive integer/);

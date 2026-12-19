@@ -1,3 +1,5 @@
+import type { Theme } from "./types.ts";
+
 export const STYLES = `
 :root {
   color-scheme: dark;
@@ -688,3 +690,57 @@ kbd {
   .hero h1 { color: #111; -webkit-text-fill-color: currentColor; }
 }
 `;
+
+/**
+ * Overrides for a light page. The base styles are built around a dark stage, so
+ * this flips the palette variables and the few rules that hard-code dark tints.
+ */
+const LIGHT_THEME = `
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --bg-soft: #eef1f7;
+  --panel: rgba(15, 23, 42, 0.035);
+  --panel-strong: rgba(15, 23, 42, 0.06);
+  --text: #171a23;
+  --muted: #565e70;
+  --faint: #7c8496;
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.2);
+  --accent: #4a63d8;
+  --accent-soft: rgba(74, 99, 216, 0.12);
+  --green: #0f8f6a;
+  --warm: #a86400;
+  --red: #c2314d;
+  --shadow: 0 24px 80px rgba(24, 34, 64, 0.12);
+}
+html[data-theme="light"] body {
+  background:
+    radial-gradient(1100px 700px at 88% -8%, rgba(74, 99, 216, 0.12), transparent 62%),
+    radial-gradient(900px 640px at -10% 12%, rgba(15, 143, 106, 0.08), transparent 58%),
+    var(--bg);
+}
+html[data-theme="light"] ::selection { color: #fff; }
+html[data-theme="light"] .hero::before { opacity: 0.35; }
+html[data-theme="light"] .hero h1 {
+  background: linear-gradient(115deg, #1b2233 8%, var(--accent) 48%, var(--green) 92%);
+}
+html[data-theme="light"] .number { background: rgba(255, 255, 255, 0.82); }
+html[data-theme="light"] kbd { background: rgba(15, 23, 42, 0.05); }
+html[data-theme="light"] .panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
+}
+html[data-theme="light"] .chart .grid-line { stroke: rgba(15, 23, 42, 0.1); }
+html[data-theme="light"] .constellation .orbit { stroke: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .chapter-num { -webkit-text-stroke-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .shortcuts { background: var(--bg-soft); }
+html[data-theme="light"] .shortcuts::backdrop { background: rgba(20, 30, 50, 0.35); }
+`;
+
+/** Extra CSS for a theme: nothing for dark, the overrides for light, and a media query for auto. */
+export function themeOverrides(theme: Theme): string {
+  if (theme === "dark") return "";
+  if (theme === "light") return LIGHT_THEME;
+  const auto = LIGHT_THEME.replaceAll('html[data-theme="light"]', 'html[data-theme="auto"]');
+  return `@media (prefers-color-scheme: light) {\n${auto}}\n`;
+}

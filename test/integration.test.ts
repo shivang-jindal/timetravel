@@ -83,6 +83,15 @@ test("--json --out writes machine-readable output to a file", (t) => {
   assert.equal(data.stats.commits, 3);
 });
 
+test("--theme light writes a light page", (t) => {
+  const dir = makeRepo(t);
+  const out = join(dir, "light.html");
+  runCli([dir, "--theme", "light", "--out", out]);
+  const html = readFileSync(out, "utf8");
+  assert.match(html, /data-theme="light"/);
+  assert.match(html, /html\[data-theme="light"\]/);
+});
+
 test("--max limits history and --out writes the documentary", (t) => {
   const dir = makeRepo(t);
   const out = join(dir, "history.html");

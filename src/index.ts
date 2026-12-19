@@ -16,4 +16,5 @@ export type {
   RawCommit,
   RepoInfo,
   Stats,
+  Theme,
 } from "./types.ts";

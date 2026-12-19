@@ -1,3 +1,5 @@
+import { isTheme, type Theme } from "./types.ts";
+
 export interface CliOptions {
   repoPath: string;
   /** Undefined means "use the command's own default" (stdout for --json, timetravel.html for HTML). */
@@ -12,6 +14,8 @@ export interface CliOptions {
   gap?: number;
   /** Render only this chapter (1-based) as a standalone documentary. */
   chapter?: number;
+  /** Colour scheme of the generated HTML. */
+  theme: Theme;
   json: boolean;
   markdown: boolean;
   serve: boolean;
@@ -42,6 +46,7 @@ Options:
   --path <path>   Only include commits touching <path> (file, directory or pathspec)
   --gap <days>    Days of quiet that start a new chapter (default: 30)
   --chapter <n>   Render only chapter n (1-based) as a standalone documentary
+  --theme <name>  dark | light | auto (default: dark; auto follows the system)
   --json          Print the analysis as JSON instead of HTML
   --markdown      Print a Markdown summary instead of HTML
   --serve         Serve the documentary on http://127.0.0.1:4317
@@ -76,6 +81,7 @@ function rejectValue(inline: string | undefined, flag: string): void {
 export function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
     repoPath: ".",
+    theme: "dark",
     json: false,
     markdown: false,
     serve: false,
@@ -151,6 +157,13 @@ export function parseArgs(argv: string[]): CliOptions {
         const chapter = Number(value);
         if (!Number.isInteger(chapter) || chapter <= 0) throw new UsageError("--chapter expects a positive integer");
         options.chapter = chapter;
+        index = next;
+        break;
+      }
+      case "--theme": {
+        const { value, next } = takeValue(argv, index, inline, flag);
+        if (!isTheme(value)) throw new UsageError(`--theme expects dark, light or auto (got "${value}")`);
+        options.theme = value;
         index = next;
         break;
       }

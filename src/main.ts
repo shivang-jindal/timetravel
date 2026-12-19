@@ -121,7 +121,7 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
       return 0;
     }
 
-    const html = renderDocumentary(analysis);
+    const html = renderDocumentary(analysis, { theme: options.theme });
 
     if (options.serve) {
       const port = Number(process.env.PORT) || 4317;

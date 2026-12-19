@@ -6,9 +6,10 @@ import type {
   CommitSummary,
   Hotspot,
   MonthVelocity,
+  Theme,
 } from "./types.ts";
 import { escapeHtml, escapeJsonForScript, formatCompact, formatNumber } from "./html.ts";
-import { STYLES } from "./styles.ts";
+import { STYLES, themeOverrides } from "./styles.ts";
 import { CLIENT_SCRIPT } from "./script.ts";
 
 export const PITCH = "Your git history, as an interactive documentary.";
@@ -429,8 +430,14 @@ function embeddedData(analysis: Analysis): unknown {
   };
 }
 
+export interface RenderOptions {
+  /** Colour scheme of the page. Defaults to dark. */
+  theme?: Theme;
+}
+
 /** Render the whole self-contained documentary as one HTML string. */
-export function renderDocumentary(analysis: Analysis): string {
+export function renderDocumentary(analysis: Analysis, options: RenderOptions = {}): string {
+  const theme = options.theme ?? "dark";
   const colors = authorColorMap(analysis);
   const maxChurn = analysis.chapters.reduce(
     (chapterMax, chapter) => chapter.commits.reduce((commitMax, commit) => Math.max(commitMax, commit.churn), chapterMax),
@@ -441,15 +448,15 @@ export function renderDocumentary(analysis: Analysis): string {
   const range = stats.firstCommit && stats.lastCommit ? formatRange(stats.firstCommit, stats.lastCommit) : "No commits yet";
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="${theme}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="${theme === "light" ? "light" : theme === "auto" ? "dark light" : "dark"}">
 <meta name="description" content="${esc(`${repo.name}: ${PITCH}`)}">
 <meta name="generator" content="timetravel">
 <title>${esc(repo.name)} · a git documentary</title>
-<style>${STYLES}</style>
+<style>${STYLES}${themeOverrides(theme)}</style>
 </head>
 <body>
 <a class="skip-link" href="#story">Skip to the story</a>

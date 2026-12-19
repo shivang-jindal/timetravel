@@ -28,11 +28,29 @@ function fixture() {
 test("renderDocumentary produces a complete HTML document", () => {
   const html = renderDocumentary(fixture());
   assert.match(html, /^<!doctype html>/);
-  assert.match(html, /<html lang="en">/);
+  assert.match(html, /<html lang="en" data-theme="dark">/);
   assert.match(html, /<meta name="viewport"/);
   assert.match(html, /<title>demo-repo · a git documentary<\/title>/);
   assert.match(html, /<style>/);
   assert.match(html, /<\/html>\s*$/);
+});
+
+test("theme option drives the document colour scheme", () => {
+  const light = renderDocumentary(fixture(), { theme: "light" });
+  assert.match(light, /<html lang="en" data-theme="light">/);
+  assert.match(light, /<meta name="color-scheme" content="light">/);
+  assert.ok(light.includes('html[data-theme="light"]'));
+  assert.ok(light.includes("--bg: #f7f8fb"));
+
+  const auto = renderDocumentary(fixture(), { theme: "auto" });
+  assert.match(auto, /data-theme="auto"/);
+  assert.match(auto, /<meta name="color-scheme" content="dark light">/);
+  assert.ok(auto.includes("@media (prefers-color-scheme: light)"));
+  assert.ok(auto.includes('html[data-theme="auto"]'));
+
+  const dark = renderDocumentary(fixture());
+  assert.match(dark, /<meta name="color-scheme" content="dark">/);
+  assert.equal(dark.includes("prefers-color-scheme: light"), false);
 });
 
 test("renders every chapter, card and rail link", () => {
